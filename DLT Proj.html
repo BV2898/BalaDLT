@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DLT vs SWIFT Remittance Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --accent-color: #10b981;
+            --swift-color: #ef4444;
+            --text-main: #f8fafc;
+            --card-glass: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-bg), var(--secondary-bg));
+            min-height: 100vh;
+            color: var(--text-main);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* Header & Intro Section */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .disclaimer-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            color: #fbbf24;
+        }
+
+        .intro-text {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto 30px auto;
+            line-height: 1.6;
+        }
+
+        /* Tech Term Explainer */
+        .explainer-card {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .explainer-card strong {
+            color: var(--accent-color);
+        }
+
+        /* KPI Dashboard */
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi {
+            background: var(--card-glass);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .kpi h4 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+        .kpi h2 { font-size: 2rem; margin-top: 10px; color: var(--accent-color); }
+
+        /* Calculator Section */
+        .card {
+            background: var(--card-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        label { display: block; margin-bottom: 8px; font-size: 0.9rem; opacity: 0.8; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            font-size: 1rem;
+        }
+
+        button {
+            width: 100%;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: transform 0.2s;
+        }
+
+        button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+        /* Comparison Display */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .method-box {
+            padding: 25px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .swift-side { border-left: 6px solid var(--swift-color); background: rgba(239, 68, 68, 0.05); }
+        .dlt-side { border-left: 6px solid var(--accent-color); background: rgba(16, 185, 129, 0.05); }
+
+        .result-val {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-top: 15px;
+            display: block;
+        }
+
+        .data-list {
+            margin-top: 15px;
+            font-size: 0.95rem;
+            opacity: 0.8;
+            line-height: 2;
+        }
+
+        /* Analysis Section */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .analysis-card h3 { margin-bottom: 15px; font-size: 1.3rem; }
+        .analysis-card ul { padding-left: 20px; line-height: 1.8; }
+        .analysis-card li { margin-bottom: 10px; }
+
+        .pro-item { color: #6ee7b7; }
+        .con-item { color: #fca5a5; }
+
+        @media (max-width: 768px) {
+            .compare-grid, .analysis-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>DLT vs SWIFT Remittance Analytics</h1>
+        
+        <div class="disclaimer-box">
+            <strong>Regulatory Disclaimer:</strong> This project is an analytical simulation designed to demonstrate the potential efficiency gains of Distributed Ledger Technology compared to traditional correspondent banking. It is not intended to represent the current regulatory framework in India. Any real-world implementation would need to comply with RBI guidelines, FEMA regulations, KYC/AML requirements, and cross-border payment regulations.
+        </div>
+
+        <p class="intro-text">
+            Distributed Ledger Technology (DLT) provides a fundamental shift from the "Message-and-Reconcile" model of SWIFT to an "Atomic Settlement" model. This dashboard simulates the financial impact of eliminating intermediary layers and optimizing FX liquidity.
+        </p>
+
+        <div class="explainer-card">
+            💡 <strong>What is an Atomic Swap?</strong> An atomic swap is a smart-contract-powered cryptographic technique that enables the instant, automated exchange of two different currencies across separate blockchains. It is "atomic" because it functions on an all-or-nothing basis: either the entire trade completes successfully across both sides in seconds, or the transaction completely rolls back, eliminating counterparty default risk without requiring a trusted intermediary bank.
+        </div>
+    </header>
+
+    <div class="kpis">
+        <div class="kpi">
+            <h4>Avg. Settlement</h4>
+            <h2>30 Sec</h2>
+        </div>
+        <div class="kpi">
+            <h4>Fee Reduction</h4>
+            <h2>~88%</h2>
+        </div>
+        <div class="kpi">
+            <h4>Efficiency Score</h4>
+            <h2 id="effScore">98%</h2>
+        </div>
+        <div class="kpi">
+            <h4>Extra Value (Source Currency)</h4>
+            <h2 id="gainKpi">$0</h2>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Simulation Parameters</h2>
+        <div class="controls">
+            <div>
+                <label>Currency Route</label>
+                <select id="pair">
+                    <option value="83.20">USD → INR (Indian Rupee)</option>
+                    <option value="0.012">INR → USD (US Dollar)</option>
+                    <option value="90.50">EUR → INR (Indian Rupee)</option>
+                    <option value="0.011">INR → EUR (Eurozone)</option>
+                    <option value="22.65">AED → INR (Indian Rupee)</option>
+                    
+                    <option value="1.00">USD → USD (Liquidity Transfer)</option>
+                    <option value="0.92">USD → EUR (Eurozone)</option>
+                    <option value="3.67">USD → AED (UAE Dirham)</option>
+                    <option value="0.79">USD → GBP (British Pound)</option>
+                    <option value="1.35">USD → SGD (Singapore Dollar)</option>
+                    <option value="155.20">USD → JPY (Japanese Yen)</option>
+                    <option value="7.25">USD → CNY (Chinese Yuan)</option>
+                    <option value="16.85">USD → MXN (Mexican Peso)</option>
+                    <option value="58.30">USD → PHP (Philippine Peso)</option>
+                    <option value="1.09">EUR → USD (US Dollar)</option>
+                    <option value="1.27">GBP → USD (US Dollar)</option>
+                </select>
+            </div>
+            <div>
+                <label>Transfer Amount (Source Currency)</label>
+                <input type="number" id="amount" value="5000">
+            </div>
+            <div>
+                <label>DLT Spread (%)</label>
+                <input type="number" id="dltSpread" value="0.20" step="0.01">
+            </div>
+            <div>
+                <label>Network Fee (Source Currency Base)</label>
+                <input type="number" id="netFee" value="0.50" step="0.10">
+            </div>
+        </div>
+        <button onclick="runSimulation()">Update Analytics</button>
+    </div>
+
+    <div class="compare-grid">
+        <div class="card method-box swift-side">
+            <h3>Traditional SWIFT</h3>
+            <div class="data-list">
+                • Flat Bank Fee: 25.00 Base Units<br>
+                • FX Spread: 2.50%<br>
+                • Intermediary Fees: 20.00 Base Units<br>
+                • Time: 1–5 Business Days
+            </div>
+            <span class="result-val" id="swiftRes" style="color: var(--swift-color);">0.00</span>
+            <small>Total Received in Target Currency</small>
+        </div>
+
+        <div class="card method-box dlt-side">
+            <h3>DLT Atomic Swap</h3>
+            <div class="data-list">
+                • Bank Fee: 0.00 (Direct P2P)<br>
+                • FX Spread: <span id="dltSpreadLabel">0.20</span>%<br>
+                • Intermediary Fees: None<br>
+                • Time: &lt; 60 Seconds
+            </div>
+            <span class="result-val" id="dltRes" style="color: var(--accent-color);">0.00</span>
+            <small>Total Received in Target Currency</small>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 30px;">
+        <canvas id="comparisonChart" height="100"></canvas>
+    </div>
+
+    <div class="analysis-grid">
+        <div class="card analysis-card">
+            <h3>Benefits of DLT</h3>
+            <ul>
+                <li class="pro-item"><strong>Faster Settlement:</strong> Transactions settle in seconds instead of 1–5 business days.</li>
+                <li class="pro-item"><strong>Lower Cost:</strong> Reduces intermediary bank fees and FX spreads.</li>
+                <li class="pro-item"><strong>Greater Transparency:</strong> Real-time tracking and visibility of transactions.</li>
+                <li class="pro-item"><strong>Improved Security:</strong> Cryptographic validation reduces fraud and tampering risks.</li>
+                <li class="pro-item"><strong>24/7 Availability:</strong> Operates continuously without banking-hour restrictions.</li>
+            </ul>
+        </div>
+        <div class="card analysis-card">
+            <h3>Limitations of DLT</h3>
+            <ul>
+                <li class="con-item"><strong>Regulatory Challenges:</strong> Different countries have varying blockchain regulations.</li>
+                <li class="con-item"><strong>Limited Adoption:</strong> Not all banks and financial institutions support DLT.</li>
+                <li class="con-item"><strong>Integration Costs:</strong> Existing banking systems require upgrades and implementation effort.</li>
+                <li class="con-item"><strong>Scalability Concerns:</strong> Some blockchain networks may slow during high transaction volumes.</li>
+                <li class="con-item"><strong>Dependence on Digital Infrastructure:</strong> Requires reliable internet and technological systems.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    let mainChart;
+
+    function runSimulation() {
+        // Inputs
+        const amount = parseFloat(document.getElementById('amount').value);
+        const rate = parseFloat(document.getElementById('pair').value);
+        const dltSpreadInput = parseFloat(document.getElementById('dltSpread').value);
+        const netFee = parseFloat(document.getElementById('netFee').value);
+
+        // Standardized proportional baseline metrics adjusted for input baseline scale
+        const swiftBankFee = 25; 
+        const swiftIntermediary = 20;
+        const swiftSpread = 0.025; // Fixed 2.50%
+
+        // SWIFT Calculation
+        const swiftAfterFees = amount - swiftBankFee;
+        const swiftAfterSpread = swiftAfterFees * (1 - swiftSpread);
+        const swiftFinal = (swiftAfterSpread * rate) - (swiftIntermediary * (rate > 1 ? 1 : rate));
+
+        // DLT Calculation
+        const dltAfterFees = amount - netFee;
+        const dltAfterSpread = dltAfterFees * (1 - (dltSpreadInput/100));
+        const dltFinal = dltAfterSpread * rate;
+
+        // UI Target Currency Updates
+        document.getElementById('swiftRes').innerText = (swiftFinal > 0 ? swiftFinal : 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('dltRes').innerText = (dltFinal > 0 ? dltFinal : 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('dltSpreadLabel').innerText = dltSpreadInput.toFixed(2);
+        
+        // Value preserved back to home source base unit denomination
+        const gain = (dltFinal - swiftFinal) / (rate || 1);
+        document.getElementById('gainKpi').innerText = (gain > 0 ? gain : 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        
+        const efficiency = swiftFinal > 0 ? ((dltFinal / swiftFinal) * 100).toFixed(1) : "100";
+        document.getElementById('effScore').innerText = efficiency + "%";
+
+        updateChart(swiftFinal > 0 ? swiftFinal : 0, dltFinal > 0 ? dltFinal : 0);
+    }
+
+    function updateChart(sVal, dVal) {
+        const ctx = document.getElementById('comparisonChart').getContext('2d');
+        
+        if (mainChart) mainChart.destroy();
+
+        mainChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Total Value Received (Target Currency)'],
+                datasets: [
+                    {
+                        label: 'SWIFT',
+                        data: [sVal],
+                        backgroundColor: '#ef4444',
+                        borderRadius: 8
+                    },
+                    {
+                        label: 'DLT',
+                        data: [dVal],
+                        backgroundColor: '#10b981',
+                        borderRadius: 8
+                    }
+                ]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: '#fff' } }
+                },
+                scales: {
+                    x: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                    y: { ticks: { color: '#fff' }, grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    // Initial Dashboard Execution
+    runSimulation();
+</script>
+
+</body>
+</html>
